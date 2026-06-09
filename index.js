@@ -131,12 +131,42 @@ async function run() {
             const pipeline = [
                 {
                     $skip: 5
+                },
+                {
+                    $limit: 2
                 }
             ];
 
             const cursor = companyCollection.aggregate(pipeline);
             const result = await cursor.toArray();
             res.send(result)
+        })
+
+        app.get('/api/stats', async (req, res) => {
+            const pipeline = [
+                {
+                    $group: {
+                        _id: '$jobType',
+                        count: {
+                            $sum: 1
+                        }
+                    }
+                },
+                {
+                    $project: {
+                        jobType: '$_id',
+                        _id: 0,
+                        count: 1
+                    }
+                },
+                {
+                    $sort: { count: 1 }
+                }
+            ]
+
+            const cursor = jobCollection.aggregate(pipeline);
+            const result = await cursor.toArray();
+            res.send(result);
         })
 
 
