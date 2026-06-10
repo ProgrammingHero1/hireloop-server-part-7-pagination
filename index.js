@@ -13,7 +13,26 @@ app.get('/', (req, res) => {
     res.send('Hello World!')
 })
 
+const logger = (req, res, next) => {
+    console.log('logger middleware logged', req.params);
+    next();
+}
 
+const verifyToken = (req, res, next) => {
+    console.log('headers', req.headers)
+    const authHeader = req.headers?.authorization;
+    if (!authHeader) {
+        return res.status(401).send({ message: 'unauthorized access' })
+    }
+
+    const token = authHeader.split(' ')[1]
+
+    if (!token) {
+        return res.status(401).send({ message: 'unauthorized access' })
+    }
+
+    next();
+}
 
 
 const uri = process.env.MONGO_DB_URI;
@@ -112,7 +131,7 @@ async function run() {
         // })
 
         // inefficient way to join/aggregate collection
-        app.get('/api/companies', async (req, res) => {
+        app.get('/api/companies', verifyToken, async (req, res) => {
             const cursor = companyCollection.find();
             const companies = await cursor.toArray();
 
@@ -190,7 +209,7 @@ async function run() {
             res.send(result);
         })
 
-        app.patch('/api/companies/:id', async (req, res) => {
+        app.patch('/api/companies/:id', logger, verifyToken, async (req, res) => {
             const id = req.params.id;
             const updatedCompany = req.body;
             const filter = { _id: new ObjectId(id) }
