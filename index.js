@@ -65,6 +65,10 @@ async function run() {
             const query = { token: token }
             const session = await sessionCollection.findOne(query);
 
+              if (!session) {
+                return res.status(401).send({ message: 'unauthorized access' })
+            }
+
             const userId = session.userId;
 
 
@@ -73,6 +77,9 @@ async function run() {
             }
 
             const user = await usersCollection.findOne(userQuery);
+              if (!user) {
+                return res.status(401).send({ message: 'unauthorized access' })
+            }
             // set data in the req object
             req.user = user;
             next();
@@ -102,15 +109,7 @@ async function run() {
             next();
         }
 
-
-
-        app.get('/api/users', async (req, res) => {
-
-            const cursor = usersCollection.find().skip(6);
-            const result = await cursor.toArray();
-            res.send(result);
-        })
-
+        // jobs related apis
         app.get('/api/jobs', async (req, res) => {
             const query = {};
             if (req.query.companyId) {
