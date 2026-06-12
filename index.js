@@ -111,7 +111,26 @@ async function run() {
 
         // jobs related apis
         app.get('/api/jobs', async (req, res) => {
+            console.log('server side q', req.query)
             const query = {};
+            // job filter related query
+            if(req.query.search){
+                query.$or = [
+                    
+                ]
+            }
+
+            if(req.query.jobType){
+                query.jobType = req.query.jobType
+            }
+            if(req.query.jobCategory){
+                query.jobCategory = req.query.jobCategory
+            }
+            if(req.query.isRemote){
+                query.isRemote = req.query.isRemote
+            }
+
+            // company related query
             if (req.query.companyId) {
                 query.companyId = req.query.companyId;
             }
