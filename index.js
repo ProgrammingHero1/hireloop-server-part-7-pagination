@@ -65,7 +65,7 @@ async function run() {
             const query = { token: token }
             const session = await sessionCollection.findOne(query);
 
-              if (!session) {
+            if (!session) {
                 return res.status(401).send({ message: 'unauthorized access' })
             }
 
@@ -77,7 +77,7 @@ async function run() {
             }
 
             const user = await usersCollection.findOne(userQuery);
-              if (!user) {
+            if (!user) {
                 return res.status(401).send({ message: 'unauthorized access' })
             }
             // set data in the req object
@@ -114,19 +114,20 @@ async function run() {
             console.log('server side q', req.query)
             const query = {};
             // job filter related query
-            if(req.query.search){
+            if (req.query.search) {
                 query.$or = [
-                    
+                    { jobTitle: { $regex: req.query.search, $options: 'i' } },
+                    { companyName: { $regex: req.query.search, $options: 'i' } }
                 ]
             }
 
-            if(req.query.jobType){
+            if (req.query.jobType) {
                 query.jobType = req.query.jobType
             }
-            if(req.query.jobCategory){
+            if (req.query.jobCategory) {
                 query.jobCategory = req.query.jobCategory
             }
-            if(req.query.isRemote){
+            if (req.query.isRemote) {
                 query.isRemote = req.query.isRemote
             }
 
